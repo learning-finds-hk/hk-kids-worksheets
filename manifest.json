@@ -1,5 +1,5 @@
 {
- "version": 1,
+ "version": 2,
  "kdf": "PBKDF2-HMAC-SHA256",
  "iterations": 600000,
  "salt": "H2cQ/wZrcpiDKLf9WkC6oA==",

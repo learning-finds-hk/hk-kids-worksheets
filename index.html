@@ -1,60 +1,190 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-HK">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>小小學習所｜會員資料庫</title>
+<link rel="icon" type="image/png" href="logo-icon.png">
+<meta name="description" content="小小學習所會員資料庫：幼稚園至小學中文、英文、數學工作紙，會員登入後即可預覽及下載。">
 <style>
-  body{font-family:system-ui,"PingFang HK","Microsoft JhengHei",sans-serif;margin:0;background:#fff;color:#111;font-size:17px}
-  header{background:#14406e;color:#fff;padding:18px 20px}
-  header h1{margin:0;font-size:24px}
-  main{max-width:960px;margin:0 auto;padding:20px}
-  #gate{max-width:420px;margin:60px auto;text-align:center}
-  input,select,button{font-size:17px;padding:10px 12px;border:1px solid #999;border-radius:8px}
-  button{background:#14406e;color:#fff;border:0;cursor:pointer}
-  button:disabled{opacity:.5}
-  .row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-  table{width:100%;border-collapse:collapse}
-  th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
-  tr:nth-child(even){background:#f2f6fa}
-  .err{color:#b00020;min-height:24px}
-  .muted{color:#555}
+  :root{
+    --ink:#1c2b3a; --muted:#64748b; --line:#e2e8f0; --bg:#f6f8fb; --card:#fff;
+    --brand:#14532d; --brand2:#166534; --accent:#f59e0b;
+    --chi:#b45309; --chi-bg:#fef3c7; --eng:#1d4ed8; --eng-bg:#dbeafe;
+    --math:#15803d; --math-bg:#dcfce7; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{font-family:"PingFang HK","PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+       margin:0;background:var(--bg);color:var(--ink);font-size:16px;line-height:1.55;
+       -webkit-text-size-adjust:100%}
+  a{color:var(--brand2)}
+  header{background:linear-gradient(135deg,#14532d,#166534 60%,#15803d);color:#fff}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 16px}
+  .brandbar{display:flex;align-items:center;gap:12px;padding:18px 0 6px}
+  .logo{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:#fff;color:var(--brand);
+        display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:700}
+  .brandbar h1{margin:0;font-size:24px;letter-spacing:.02em}
+  .brandbar .sub{margin:0;font-size:13px;opacity:.88}
+  .member-badge{display:inline-flex;width:fit-content;max-width:100%;align-items:center;gap:8px;margin:10px 0 18px;
+    background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+    border-radius:999px;padding:6px 14px;font-size:14px}
+  .member-badge b{font-size:18px;font-variant-numeric:tabular-nums;color:#fde68a}
+  main{padding:22px 0 48px}
+  /* 登入卡 */
+  #gate{max-width:430px;margin:26px auto;background:var(--card);border:1px solid var(--line);
+        border-radius:18px;padding:30px 26px;box-shadow:0 10px 30px rgba(15,40,25,.08);text-align:center}
+  #gate h2{margin:0 0 6px;font-size:21px}
+  #gate p{margin:0 0 18px;color:var(--muted);font-size:14px}
+  #gate .field{display:flex;gap:10px}
+  #code{flex:1;min-width:0;font-size:17px;padding:12px 14px;border:1.5px solid var(--line);
+        border-radius:10px;outline:none}
+  #code:focus{border-color:var(--brand2)}
+  button{font:inherit;cursor:pointer;border:0;border-radius:10px}
+  #enter{line-height:1.5;background:var(--brand2);color:#fff;font-size:16px;font-weight:600;padding:12px 22px}
+  #enter:hover{background:var(--brand)} #enter:disabled{opacity:.55;cursor:wait}
+  .err{color:#b91c1c;min-height:22px;margin:12px 0 0;font-size:14px}
+  .gate-note{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line);
+             color:var(--muted);font-size:13px;text-align:left}
+  /* 資料庫 */
+  .toolbar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+           padding:14px;margin-bottom:14px}
+  .toolbar .row{display:flex;gap:10px;flex-wrap:wrap}
+  .toolbar input[type=search]{flex:1 1 200px;min-width:0;font-size:16px;padding:11px 14px;
+    border:1.5px solid var(--line);border-radius:10px;outline:none}
+  .toolbar input[type=search]:focus{border-color:var(--brand2)}
+  .toolbar select{font-size:15px;padding:11px 10px;border:1.5px solid var(--line);
+    border-radius:10px;background:#fff;color:var(--ink)}
+  .meta-line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;
+             color:var(--muted);font-size:13.5px;margin:12px 2px 0}
+  .grid{display:grid;grid-template-columns:1fr;gap:12px}
+  @media (min-width:640px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (min-width:960px){.grid{grid-template-columns:repeat(3,1fr)}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+        padding:16px;display:flex;flex-direction:column;gap:10px}
+  .card:hover{border-color:#bbf7d0;box-shadow:0 6px 18px rgba(15,40,25,.06)}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{align-self:flex-start;line-height:1.5;font-size:12.5px;font-weight:600;border-radius:999px;padding:2px 10px}
+  .tag.grade{background:#eef2f7;color:#334155}
+  .tag.中文{background:var(--chi-bg);color:var(--chi)}
+  .tag.英文{background:var(--eng-bg);color:var(--eng)}
+  .tag.數學{background:var(--math-bg);color:var(--math)}
+  .card h3{margin:0;font-size:16.5px;line-height:1.45;word-break:break-word}
+  .facts{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;
+         font-variant-numeric:tabular-nums}
+  .actions{display:flex;gap:8px;margin-top:auto}
+  .actions button{flex:1;padding:10px 0;line-height:1.5;font-size:15px;font-weight:600}
+  .btn-preview{background:#eef2f7;color:var(--ink)}
+  .btn-preview:hover{background:#e2e8f0}
+  .btn-dl{background:var(--brand2);color:#fff}
+  .btn-dl:hover{background:var(--brand)}
+  .actions button:disabled{opacity:.55;cursor:wait}
+  #more{display:block;margin:20px auto 0;background:#fff;border:1.5px solid var(--line);
+        color:var(--ink);padding:11px 34px;font-size:15px;font-weight:600}
+  .empty{text-align:center;color:var(--muted);padding:48px 0}
+  footer{color:var(--muted);font-size:13px;text-align:center;padding:0 16px 34px}
+  @media (max-width:560px){
+    .brandbar h1{font-size:21px}
+    #gate{margin:14px auto;padding:24px 18px}
+    #gate .field{flex-direction:column}
+    #enter{width:100%}
+    .toolbar select{flex:1}
+  }
 </style>
 </head>
 <body>
-<header><h1>小小學習所｜會員資料庫</h1></header>
-<main>
-  <!-- 验证门：输激活码 -> 派生密钥 -> 解密目录。错码解密直接失败，无前端遮挡 -->
-  <section id="gate">
-    <h2>會員驗證</h2>
-    <p class="muted">請輸入購買時獲得的激活碼</p>
-    <div class="row" style="justify-content:center">
-      <input id="code" type="password" autocomplete="off" placeholder="激活碼">
-      <button id="enter">進入</button>
+<header>
+  <div class="wrap">
+    <div class="brandbar">
+      <div class="logo"><img src="logo-icon.png" alt="小小學習所" style="width:40px;height:40px;display:block"></div>
+      <div>
+        <h1>小小學習所</h1>
+        <p class="sub">會員資料庫 · 幼稚園至小學 · 中文 / 英文 / 數學</p>
+      </div>
     </div>
-    <p class="err" id="gateErr"></p>
+    <!-- 會員人數：數字在下方 script 頂部的 MEMBER_COUNT 設定 -->
+    <div class="member-badge" id="memberBadge" hidden>
+      <span>已有</span><b id="memberNum">0</b><span>位家長加入會員</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 驗證門：輸激活碼 -> 派生密鑰 -> 解密目錄。錯碼解密直接失敗，無前端遮擋 -->
+  <section id="gate">
+    <img src="logo-wide.png" alt="小小學習所 LEARNING FINDS HK" style="width:100%;max-width:320px;display:block;margin:0 auto 14px">
+    <h2>會員登入</h2>
+    <p>請輸入購買時獲得的激活碼，即可瀏覽及下載全部資料。</p>
+    <div class="field">
+      <input id="code" type="password" autocomplete="off" placeholder="請輸入激活碼" aria-label="激活碼">
+      <button id="enter">進入資料庫</button>
+    </div>
+    <p class="err" id="gateErr" role="alert"></p>
+    <div class="gate-note">
+      尚未成為會員？請透過原購買渠道聯絡我們開通。<br>
+      登入後可按年級、科目篩選，搜尋標題，預覽及下載 PDF 工作紙。
+    </div>
   </section>
 
   <section id="library" hidden>
-    <p class="muted" id="expiry"></p>
-    <div class="row">
-      <input id="q" type="search" placeholder="搜尋標題">
-      <select id="grade"><option value="">全部年級</option></select>
-      <select id="subject"><option value="">全部科目</option></select>
+    <div class="toolbar">
+      <div class="row">
+        <input id="q" type="search" placeholder="搜尋資料名稱，例如：量詞、加法、phonics" aria-label="搜尋">
+        <select id="grade" aria-label="年級"><option value="">全部年級</option></select>
+        <select id="subject" aria-label="科目"><option value="">全部科目</option></select>
+        <select id="sort" aria-label="排序">
+          <option value="">預設排序</option>
+          <option value="updated">最新更新優先</option>
+          <option value="downloads">下載次數優先</option>
+        </select>
+      </div>
+      <div class="meta-line">
+        <span id="count"></span>
+        <span id="expiry"></span>
+      </div>
     </div>
-    <table><thead><tr><th>標題</th><th>年級</th><th>科目</th><th>頁數</th><th></th></tr></thead>
-    <tbody id="rows"></tbody></table>
+    <div class="grid" id="rows"></div>
+    <p class="empty" id="empty" hidden>找不到符合條件的資料，請調整搜尋或篩選。</p>
+    <button id="more" hidden>載入更多</button>
   </section>
 </main>
+
+<footer>小小學習所 · 會員專用資料庫，請勿外傳激活碼及資料檔案</footer>
+
 <script>
 "use strict";
-// 密钥只保存在内存（non-extractable CryptoKey），刷新页面需重新输入。
-// 不存 sessionStorage：存派生密钥等于把钥匙放在浏览器里，XSS/共用电脑都会泄露；
-// 代价是刷新要重输码，第一期取舍为安全优先。
-let key = null, items = [];
+/* ============================================================
+   【維護設定】會員人數
+   把下面 MEMBER_COUNT 改成站外付費會員總人數即可，
+   例如 const MEMBER_COUNT = 328;
+   填 0 則不顯示會員人數徽章。改完重新上傳 index.html 生效。
+   ============================================================ */
+const MEMBER_COUNT = 0;
+
+// 密鑰只保存在記憶體（non-extractable CryptoKey），重新整理頁面需重新輸入。
+let key = null, items = [], shown = 0;
+const PAGE = 60;
+// 本機下載 +1：只記在這部裝置的瀏覽器，不會同步到其他用戶（靜態站無後端）。
+let localDl = {};
+try { localDl = JSON.parse(localStorage.getItem("xx_dl") || "{}"); } catch (e) {}
 
 const $ = id => document.getElementById(id);
 const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const esc = s => String(s ?? "").replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// 會員人數滾動動畫
+(function memberBadge() {
+  if (!MEMBER_COUNT || MEMBER_COUNT <= 0) return;
+  $("memberBadge").hidden = false;
+  const el = $("memberNum"), t0 = performance.now(), dur = 1400;
+  (function tick(t) {
+    const p = Math.min(1, (t - t0) / dur);
+    el.textContent = Math.round(MEMBER_COUNT * (1 - Math.pow(1 - p, 3)))
+      .toLocaleString("zh-HK");
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+})();
 
 async function deriveKey(code, manifest) {
   const base = await crypto.subtle.importKey(
@@ -73,63 +203,120 @@ async function decryptBlob(buf) {
 $("enter").onclick = async () => {
   $("gateErr").textContent = "";
   $("enter").disabled = true;
+  $("enter").textContent = "驗證中…";
   try {
     const manifest = await (await fetch("manifest.json")).json();
     key = await deriveKey($("code").value.trim(), manifest);
     const enc = await (await fetch(manifest.catalog)).arrayBuffer();
-    const plain = await decryptBlob(enc);          // 错码在此抛错
+    const plain = await decryptBlob(enc);          // 錯碼在此拋錯
     const catalog = JSON.parse(new TextDecoder().decode(plain));
-    // 到期日取自加密目录内（防篡改 manifest）；但静态站无法防改系统时间，
-    // 真正停权靠到期换新码+重新加密发布。见 README 取舍说明。
+    // 到期日取自加密目錄內（防篡改 manifest）；靜態站無法防改系統時間，
+    // 真正停權靠到期換新碼＋重新加密發布。
     if (new Date() > new Date(catalog.expires_at + "T23:59:59")) {
       $("gateErr").textContent = "激活碼已到期，請聯絡賣家續費。";
       key = null; return;
     }
     items = catalog.items;
-    $("expiry").textContent = "會員有效期至 " + catalog.expires_at +
-      "，共 " + items.length + " 份資料";
+    $("expiry").textContent = "會員有效期至 " + catalog.expires_at;
+    const gradeOrder = ["K1","K2","K3","K3A","K3B","K1-K3","P1","P2","P3","P4","P5","P6"];
     for (const [id, field] of [["grade","grade"],["subject","subject"]]) {
-      [...new Set(items.map(i => i[field]).filter(Boolean))].sort()
-        .forEach(v => $(id).insertAdjacentHTML("beforeend",
-          `<option>${v}</option>`));
+      let vals = [...new Set(items.map(i => i[field]).filter(Boolean))];
+      vals.sort((a, b) => gradeOrder.indexOf(a) - gradeOrder.indexOf(b) ||
+                          a.localeCompare(b, "zh-Hant"));
+      vals.forEach(v => $(id).insertAdjacentHTML("beforeend",
+        `<option value="${esc(v)}">${esc(v)}</option>`));
     }
     $("gate").hidden = true; $("library").hidden = false;
-    render();
+    render(true);
   } catch (e) {
     key = null;
     $("gateErr").textContent = "激活碼不正確，請再試一次。";
-  } finally { $("enter").disabled = false; }
+  } finally {
+    $("enter").disabled = false;
+    $("enter").textContent = "進入資料庫";
+  }
 };
 $("code").addEventListener("keydown", e => { if (e.key === "Enter") $("enter").click(); });
 
-function render() {
-  const q = $("q").value.trim(), g = $("grade").value, s = $("subject").value;
-  $("rows").innerHTML = items
-    .filter(i => (!q || i.title.includes(q)) && (!g || i.grade === g) &&
-                 (!s || i.subject === s))
-    .map(i => `<tr><td>${i.title}</td><td>${i.grade||""}</td><td>${i.subject||""}</td>
-      <td>${i.pages||""}</td><td>${i.status === "available"
-        ? `<button data-id="${i.id}">預覽</button> <button data-dl="${i.id}">下載</button>`
-        : '<span class="muted">即將上架</span>'}</td></tr>`).join("");
-  document.querySelectorAll("[data-id]").forEach(b =>
-    b.onclick = () => openPdf(b.dataset.id, false));
-  document.querySelectorAll("[data-dl]").forEach(b =>
-    b.onclick = () => openPdf(b.dataset.dl, true));
-}
-["q","grade","subject"].forEach(id => $(id).addEventListener("input", render));
+function downloadsOf(i) { return (i.downloads || 0) + (localDl[i.id] || 0); }
 
-async function openPdf(id, download) {
+function filtered() {
+  const q = $("q").value.trim().toLowerCase(),
+        g = $("grade").value, s = $("subject").value, sort = $("sort").value;
+  let list = items.filter(i =>
+    (!q || i.title.toLowerCase().includes(q)) &&
+    (!g || i.grade === g) && (!s || i.subject === s));
+  if (sort === "updated")
+    list = [...list].sort((a, b) => (b.updated_at || "").localeCompare(a.updated_at || ""));
+  if (sort === "downloads")
+    list = [...list].sort((a, b) => downloadsOf(b) - downloadsOf(a));
+  return list;
+}
+
+function cardHtml(i) {
+  const dl = downloadsOf(i);
+  return `<article class="card">
+    <div class="tags">
+      ${i.grade ? `<span class="tag grade">${esc(i.grade)}</span>` : ""}
+      ${i.subject ? `<span class="tag ${esc(i.subject)}">${esc(i.subject)}</span>` : ""}
+    </div>
+    <h3>${esc(i.title)}</h3>
+    <div class="facts">
+      <span>${i.pages || "—"} 頁</span>
+      <span>更新：${esc(i.updated_at || "—")}</span>
+      <span>下載：<b data-dlcount="${esc(i.id)}">${dl.toLocaleString("zh-HK")}</b> 次</span>
+    </div>
+    <div class="actions">${i.status === "available"
+      ? `<button class="btn-preview" data-id="${esc(i.id)}">預覽</button>
+         <button class="btn-dl" data-dl="${esc(i.id)}">下載 PDF</button>`
+      : '<span style="color:var(--muted)">即將上架</span>'}
+    </div>
+  </article>`;
+}
+
+function render(reset) {
+  const list = filtered();
+  if (reset) shown = 0;
+  shown = Math.min(list.length, shown + PAGE);
+  $("rows").innerHTML = list.slice(0, shown).map(cardHtml).join("");
+  $("count").textContent = `共 ${list.length.toLocaleString("zh-HK")} 份資料` +
+    (shown < list.length ? `，已顯示 ${shown} 份` : "");
+  $("empty").hidden = list.length > 0;
+  $("more").hidden = shown >= list.length;
+  document.querySelectorAll("[data-id]").forEach(b =>
+    b.onclick = () => openPdf(b.dataset.id, false, b));
+  document.querySelectorAll("[data-dl]").forEach(b =>
+    b.onclick = () => openPdf(b.dataset.dl, true, b));
+}
+$("more").onclick = () => render(false);
+["q","grade","subject","sort"].forEach(id =>
+  $(id).addEventListener("input", () => render(true)));
+
+async function openPdf(id, download, btn) {
   const item = items.find(i => i.id === id);
-  const enc = await (await fetch(item.enc)).arrayBuffer();
-  const plain = await decryptBlob(enc);
-  const url = URL.createObjectURL(new Blob([plain], {type: "application/pdf"}));
-  if (download) {
-    const a = document.createElement("a");
-    a.href = url; a.download = item.title + ".pdf"; a.click();
-  } else {
-    window.open(url, "_blank");
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = "載入中…";
+  try {
+    const enc = await (await fetch(item.enc)).arrayBuffer();
+    const plain = await decryptBlob(enc);
+    const url = URL.createObjectURL(new Blob([plain], {type: "application/pdf"}));
+    if (download) {
+      const a = document.createElement("a");
+      a.href = url; a.download = item.title + ".pdf"; a.click();
+      // 本機顯示 +1（不跨用戶同步，見維護說明）
+      localDl[id] = (localDl[id] || 0) + 1;
+      try { localStorage.setItem("xx_dl", JSON.stringify(localDl)); } catch (e) {}
+      document.querySelectorAll(`[data-dlcount="${CSS.escape(id)}"]`)
+        .forEach(el => el.textContent = downloadsOf(item).toLocaleString("zh-HK"));
+    } else {
+      window.open(url, "_blank");
+    }
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) {
+    alert("載入失敗，請檢查網絡後再試。");
+  } finally {
+    btn.disabled = false; btn.textContent = label;
   }
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
 }
 </script>
 </body>
