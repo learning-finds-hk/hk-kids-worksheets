@@ -1,0 +1,11 @@
+{
+ "version": 1,
+ "kdf": "PBKDF2-HMAC-SHA256",
+ "iterations": 600000,
+ "salt": "H2cQ/wZrcpiDKLf9WkC6oA==",
+ "cipher": "AES-256-GCM",
+ "catalog": "catalog.enc",
+ "expires_at": "2027-12-31",
+ "item_count": 1030,
+ "available_count": 1030
+}
